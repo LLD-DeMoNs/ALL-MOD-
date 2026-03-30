@@ -1,0 +1,1095 @@
+    // ==UserScript==
+    // @name         Bipolar lol 1.1
+    // @version      1.1
+    // @description  Lamaie
+    // @author       faneyy
+    // @match        *://*.moomoo.io/*
+    // @require      https://cdn.jsdelivr.net/npm/msgpack-lite@0.1.26/dist/msgpack.min.js
+    // @grant        none
+    // ==/UserScript==
+
+    const touchControlsFullscreen = document.getElementById('touch-controls-fullscreen');
+
+    touchControlsFullscreen.addEventListener('mousemove', function (e) {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+    });
+
+    const rM = CanvasRenderingContext2D.prototype.moveTo;
+
+    CanvasRenderingContext2D.prototype.moveTo = function (x, y) {
+        if (this.globalAlpha === 0.06) this.globalAlpha = 0;
+        rM.call(this, x, y);
+    };
+
+    document
+        .querySelectorAll(
+            '#pre-content-container, #chatButton, #partyButton, #promoImgHolder, #linksContainer2, #partyJoinButton, #joinPartyButton, span'
+        )
+        .forEach(element => {
+            if (element.tagName === 'SPAN' && element.textContent.trim() === 'Join Party') {
+                element.remove();
+            } else if (element.tagName !== 'SPAN') {
+                element.remove();
+            }
+        });
+
+    let nightModeActive = false;
+
+    document.addEventListener('keydown', e => {
+        if (
+            document.activeElement.tagName.toLowerCase() !== 'input' &&
+            document.activeElement.tagName.toLowerCase() !== 'textarea' &&
+            document.activeElement.contentEditable !== 'true'
+        ) {
+            if (e.key.toLowerCase() === 'l') {
+                if (nightModeActive) {
+                    deactivateNightMode();
+                } else {
+                    activateNightMode();
+                }
+                nightModeActive = !nightModeActive;
+            }
+        }
+    });
+
+    const activateNightMode = () => {
+        let nightMode = document.getElementById('nightMode');
+
+        if (!nightMode) {
+            nightMode = document.createElement('div');
+            nightMode.id = 'nightMode';
+            document.body.appendChild(nightMode);
+        }
+
+        nightMode.style.display = 'block';
+        nightMode.style.position = 'absolute';
+        nightMode.style.pointerEvents = 'none';
+        nightMode.style.backgroundColor = 'rgb(0, 0, 100)';
+        nightMode.style.opacity = '0.25';
+        nightMode.style.top = '0';
+        nightMode.style.left = '0';
+        nightMode.style.width = '100%';
+        nightMode.style.height = '100%';
+        nightMode.style.zIndex = '9999';
+    };
+
+    const deactivateNightMode = () => {
+        let nightMode = document.getElementById('nightMode');
+
+        if (nightMode) {
+            nightMode.style.display = 'none';
+        }
+    };
+
+    document
+        .querySelectorAll(
+            '#stoneDisplay, #woodDisplay, #foodDisplay, #nameInput, #chatBox, #enterGame, #ageBar, #ageBarBody, #scoreDisplay, #leaderboard, .storeTab, #killCounter, #mapDisplay, #guideCard, #setupCard, #storeButton, #allianceButton'
+        )
+        .forEach(element => {
+            element.style.borderRadius = '4px';
+        });
+
+    let information = document.createElement('div');
+    let instaModeText = document.createElement('p');
+
+    information.id = 'information';
+    instaModeText.id = 'instaModeText';
+    instaModeText.textContent = 'wow';
+
+    const toggleHatMacros = e => {
+        if (
+            document.activeElement.id.toLowerCase() !== 'chatbox' &&
+            document.activeElement.id.toLowerCase() !== 'allianceinput'
+        ) {
+            switch (e.key) {
+                case '':
+                    storeEquip(12);
+                    break;
+                case 'z':
+                    storeEquip(40);
+                    break;
+                case 'g':
+                    storeEquip(7);
+                    break;
+                case 'Shift':
+                    storeEquip(0);
+                    break;
+                case 'b':
+                    storeEquip(6);
+                    break;
+                case 'u':
+                    storeEquip(20);
+                    break;
+                case '\\':
+                    storeEquip(31);
+                    break;
+                case 'i':
+                    storeEquip(15);
+                    break;
+                default:
+                    break;
+            }
+        }
+    };
+    document.addEventListener('keydown', toggleHatMacros);
+    const informationCSS = document.createElement('style');
+    informationCSS.innerHTML = `
+    #information {
+        position: absolute;
+        bottom: 185px;
+        left: 4px;
+        vertical-align: top;
+        text-align: left;
+        white-space: normal;
+        word-wrap: break-word;
+        margin: 0px;
+        display: inline-block;
+        width: 300px;
+        padding: 18px;
+        background-color: transparent;
+        overflow: hidden;
+    }
+
+    #instaModeText {
+        color: #fff;
+        font-size: 12px;
+        white-space: pre-line;
+    }
+
+    #guideCard {
+    overflow: auto;
+    }
+
+    #guideCard::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+    }
+
+    #guideCard::-webkit-scrollbar-track {
+    background: transparent;
+    }
+
+    #guideCard::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 10px;
+    }
+
+    #guideCard::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.5);
+    }
+
+    .actionBarItem {
+    border-radius: 4px;
+    }
+    `;
+
+    document.head.appendChild(informationCSS);
+
+    let gameUI = document.querySelector('#gameUI');
+
+    if (gameUI) {
+        gameUI.appendChild(information);
+    }
+
+    information.appendChild(instaModeText);
+
+    let lasttime = Date.now();
+    let framecount = 0;
+    let fps = 0;
+    function getfps() {
+        let nowtime = Date.now();
+        let fpstime = nowtime - lasttime;
+        framecount++;
+        if (fpstime >= 1000) {
+            fps = framecount;
+            framecount = 0;
+            lasttime = nowtime;
+        }
+    }
+
+    setInterval(getfps, 0);
+
+    let pingg = undefined;
+
+    let updateping = x => {
+        if (pingg != window.pingTime) pingg = window.pingTime;
+    };
+    setInterval(updateping, 0);
+
+    instaModeText.textContent = 'Insta Mode: Normal';
+    function updateInstaModeText() {
+        if (instaMode) {
+            instaModeText.textContent = 'Insta Mode: Normal';
+        } else {
+            instaModeText.textContent = 'Insta Mode: Reverse';
+        }
+    }
+
+    let oldtext = '';
+
+    function updateInformation() {
+        let text = `Insta Mode: ${instaMode ? 'Normal' : 'Reverse'}
+    Ping: ${pingg}
+    Fps: ${fps}
+    Packet Count: ${packetlimitization.count}`;
+
+        if (oldtext != text) {
+            instaModeText.textContent = text;
+            oldtext = text;
+        }
+    }
+
+    setInterval(updateInformation, 0);
+
+    function handleMessage(m) {
+        let temp = msgpack5.decode(new Uint8Array(m.data));
+        let data;
+        if (temp.length > 1) {
+            data = [temp[0], ...temp[1]];
+            if (data[1] instanceof Array) {
+                data = data;
+            }
+        } else {
+            data = temp;
+        }
+        let item = data[0];
+        if (!data) {
+            return;
+        }
+
+        if (item === 'io-init') {
+            let cvs = document.getElementById('gameCanvas');
+            width = cvs.clientWidth;
+            height = cvs.clientHeight;
+            $(window).resize(function () {
+                width = cvs.clientWidth;
+                height = cvs.clientHeight;
+            });
+            cvs.addEventListener('mousemove', e => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+                mouseAngle = Math.atan2(mouseY - height, mouseX - width);
+            });
+        }
+
+        if (item === 'C' && myPlayer.id == null) {
+            myPlayer.id = data[1];
+            console.log('in game');
+        }
+        if (item === 'O' && data[1] == myPlayer.id) {
+        }
+        if (myPlayeroldx !== myPlayer.x || myPlayeroldy !== myPlayer.y) {
+            if (autowindmill === true) {
+                if (Math.sqrt(Math.pow(myPlayer.y - automilly, 2) + Math.pow(myPlayer.x - automillx, 2)) > 100) {
+                    place(millType, Math.atan2(myPlayeroldy - myPlayer.y, myPlayeroldx - myPlayer.x) + toRad(78));
+                    place(millType, Math.atan2(myPlayeroldy - myPlayer.y, myPlayeroldx - myPlayer.x) - toRad(78));
+                    place(millType, Math.atan2(myPlayeroldy - myPlayer.y, myPlayeroldx - myPlayer.x) - toRad(0));
+                    automillx = myPlayer.x;
+                    automilly = myPlayer.y;
+                }
+            }
+            myPlayeroldx = myPlayer.x;
+            myPlayeroldy = myPlayer.y;
+        }
+        update();
+        if (item === 'a') {
+            enemiesNear = [];
+            for (let i = 0; i < data[1].length / 13; i++) {
+                let playerInfo = data[1].slice(13 * i, 13 * i + 13);
+                if (playerInfo[0] === myPlayer.id) {
+                    myPlayer.x = playerInfo[1];
+                    myPlayer.y = playerInfo[2];
+                    myPlayer.dir = playerInfo[3];
+                    myPlayer.object = playerInfo[4];
+                    myPlayer.weapon = playerInfo[5];
+                    myPlayer.clan = playerInfo[7];
+                    myPlayer.isLeader = playerInfo[8];
+                    myPlayer.hat = playerInfo[9];
+                    myPlayer.accessory = playerInfo[10];
+                    myPlayer.isSkull = playerInfo[11];
+                } else if (playerInfo[7] !== myPlayer.clan || playerInfo[7] === null) {
+                    enemiesNear.push(playerInfo);
+                }
+            }
+        }
+        if (enemiesNear) {
+            nearestEnemy = enemiesNear.sort((a, b) => dist(a, myPlayer) - dist(b, myPlayer))[0];
+        }
+        if (nearestEnemy) {
+            nearestEnemyAngle = Math.atan2(nearestEnemy[2] - myPlayer.y, nearestEnemy[1] - myPlayer.x);
+        }
+        if (!nearestEnemy) {
+            nearestEnemyAngle = myPlayer.dir;
+        }
+        if (nearestEnemy)
+            abc = Math.sqrt(Math.pow(myPlayer.y - nearestEnemy[2], 2) + Math.pow(myPlayer.x - nearestEnemy[1], 2));
+        // console.log(btb, btcb, btrb, bigg, q, abc);
+        update();
+    }
+
+    document.getElementById('enterGame').addEventListener('click', autohide);
+    document.querySelector('#diedText').textContent = 'noob';
+
+    function autohide() {
+        $('#ot-sdk-btn-floating').hide();
+    }
+    setInterval(() => {
+        packetlimitization.count = 0;
+    }, 1000);
+    let mouseX;
+    let mouseY;
+    let width;
+    let height;
+
+    function aim(x, y) {
+        var cvs = document.getElementById('gameCanvas');
+        cvs.dispatchEvent(
+            new MouseEvent('mousemove', {
+                clientX: x,
+                clientY: y
+            })
+        );
+    }
+    let packetlimitization = {
+        max: 120,
+        count: 0
+    };
+    let instaMode = false;
+    let mouseAngle = 0;
+    let coreURL = new URL(window.location.href);
+    window.sessionStorage.force = coreURL.searchParams.get('fc');
+    var foodType;
+    var millType;
+    var boostType;
+    var spikeType;
+    var websocket;
+    var msgpack5 = msgpack;
+    var isEnemyNear;
+    var nearestEnemy;
+    var nearestEnemyAngle;
+    var enemiesNear;
+    var primary;
+    var secondary;
+    var turretType;
+    var blockerType;
+    var wallType;
+    var spawnPadType;
+    var automillx = false;
+    var automilly = false;
+    var myPlayeroldx;
+    var myPlayeroldy;
+    var autowindmill = false;
+    let abc;
+    let btrb = false;
+    let btb = false;
+    let btcb = false;
+    let bigg = false;
+    let bigg2 = false;
+    let q = false;
+    let autoGrinding = false;
+    let autoGrindInterval;
+    let grindInterval;
+    let myPlayer = {
+        id: null,
+        x: null,
+        y: null,
+        dir: null,
+        object: null,
+        weapon: null,
+        clan: null,
+        isLeader: null,
+        hat: null,
+        accessory: null,
+        isSkull: null,
+        health: null
+    };
+    document.msgpack = msgpack;
+
+    function n() {
+        this.buffer = new Uint8Array([0]);
+        this.buffer.__proto__ = new Uint8Array();
+        this.type = 0;
+    }
+    WebSocket.prototype.oldSend = WebSocket.prototype.send;
+    WebSocket.prototype.send = function (m) {
+        if (!websocket) {
+            document.websocket = this;
+            websocket = this;
+            socketFound(this);
+        }
+        this.oldSend(m);
+        packetlimitization.count++;
+    };
+
+    function socketFound(socket) {
+        socket.addEventListener('message', function (message) {
+            handleMessage(message);
+        });
+    }
+
+    function dist(a, b) {
+        return Math.sqrt(Math.pow(b.y - a[2], 2) + Math.pow(b.x - a[1], 2));
+    }
+
+    setInterval(() => {
+        // console.log(mouseAngle, height, width, mouseX, mouseY);
+    }, 100);
+
+    function sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function doNewSend(sender) {
+        if (packetlimitization.count < packetlimitization.max) {
+            websocket.send(new Uint8Array(Array.from(msgpack5.encode(sender))));
+        }
+    }
+
+    function toRad(angle) {
+        return angle * 0.01745329251;
+    }
+
+    function hold(id) {
+        doNewSend(['z', [id]]);
+    }
+
+    function place(id, angle = Math.atan2(mouseY - height / 2, mouseX - width / 2)) {
+        doNewSend(['z', [id, null]]);
+        doNewSend(['F', [1, angle]]);
+        doNewSend(['F', [0, angle]]);
+        doNewSend(['z', [myPlayer.weapon, true]]);
+    }
+
+    const equipHat = hatId => {
+        doNewSend(['c', [0, hatId, 0]]);
+    };
+
+    const sendHitPacket = (mode, angle) => {
+        doNewSend(['F', [mode, angle]]);
+    };
+
+    const selectWeapon = weapon => {
+        doNewSend(['z', [weapon, true]]);
+    };
+
+    const upgrade = itemId => {
+        doNewSend(['H', [itemId]]);
+    };
+
+    const move = angle => {
+        doNewSend(['f', [angle]]);
+    };
+
+    /*
+    setInterval(() => {
+    console.log(myPlayer.y);
+    if (myPlayer.y > 6835 && myPlayer.y < 7563) {
+        console.log('in river');
+    }
+    }, 100); */
+
+    const wsSender = () => {
+        upgrade(28);
+        upgrade(25);
+        upgrade(29);
+    };
+
+    const insta = () => {
+        selectWeapon(primary);
+        equipHat(7);
+        sendHitPacket(1, nearestEnemyAngle);
+        setTimeout(() => {
+            equipHat(53);
+            sendHitPacket(1, nearestEnemyAngle);
+            selectWeapon(secondary);
+        }, 100);
+        setTimeout(() => {
+            selectWeapon(primary);
+            sendHitPacket(0, null);
+        }, 210);
+        setTimeout(() => {
+            equipHat(6);
+        }, 321);
+    };
+
+    const reverseInsta = () => {
+        selectWeapon(secondary);
+        equipHat(53);
+        sendHitPacket(1, nearestEnemyAngle);
+        setTimeout(() => {
+            equipHat(7);
+            sendHitPacket(1, nearestEnemyAngle);
+            selectWeapon(primary);
+        }, 100);
+        setTimeout(() => {
+            sendHitPacket(0, null);
+            equipHat(6);
+        }, 211);
+    };
+
+    const reverseInstaHammer = () => {
+        selectWeapon(secondary);
+        equipHat(53);
+        sendHitPacket(1, nearestEnemyAngle);
+        setTimeout(() => {
+            equipHat(7);
+            selectWeapon(primary);
+        }, 100);
+        setTimeout(() => {
+            sendHitPacket(0, null);
+            equipHat(6);
+        }, 211);
+    };
+
+    const placeQuad = () => {
+        place(spikeType, nearestEnemyAngle);
+        place(spikeType, nearestEnemyAngle + toRad(90));
+        place(spikeType, nearestEnemyAngle - toRad(90));
+        place(spikeType, nearestEnemyAngle + Math.PI);
+    };
+
+    const bowInsta = () => {
+        place(turretType, nearestEnemyAngle + Math.PI);
+        place(turretType, nearestEnemyAngle);
+        place(turretType, nearestEnemyAngle + toRad(90));
+        place(turretType, nearestEnemyAngle - toRad(90));
+        equipHat(53);
+        selectWeapon(secondary);
+        sendHitPacket(1, nearestEnemyAngle);
+        setTimeout(() => {
+            upgrade(12);
+        }, 111);
+        setTimeout(() => {
+            upgrade(15);
+        }, 222);
+        setTimeout(() => {
+            equipHat(6);
+            sendHitPacket(0, null);
+        }, 333);
+    };
+
+    const bowInsta2 = () => {
+        place(turretType, nearestEnemyAngle + Math.PI);
+        place(turretType, nearestEnemyAngle);
+        place(turretType, nearestEnemyAngle + toRad(90));
+        place(turretType, nearestEnemyAngle - toRad(90));
+        equipHat(53);
+        selectWeapon(secondary);
+        sendHitPacket(1, nearestEnemyAngle);
+        setTimeout(() => {
+            upgrade(15);
+        }, 111);
+        setTimeout(() => {
+            equipHat(6);
+            sendHitPacket(0, null);
+        }, 222);
+    };
+
+    const autoGrind = () => {
+        if (autoGrinding) {
+            grindInterval = setInterval(() => {
+                let mouseAngle = Math.atan2(mouseY - height / 2, mouseX - width / 2);
+
+                let leftAngle = mouseAngle - toRad(36.89);
+                let rightAngle = mouseAngle + toRad(36.89);
+
+                place(turretType, leftAngle);
+                place(turretType, rightAngle);
+
+                sendHitPacket(1, mouseAngle);
+            }, 200);
+        } else {
+            sendHitPacket(0, null);
+            clearInterval(grindInterval);
+        }
+    };
+
+    const boostTickHunterBow = () => {
+        equipHat(53);
+        place(boostType, nearestEnemyAngle);
+        selectWeapon(secondary);
+        sendHitPacket(1, nearestEnemyAngle);
+        sendHitPacket(0, null);
+        move(nearestEnemyAngle);
+        setTimeout(() => {
+            equipHat(7);
+            selectWeapon(primary);
+            sendHitPacket(1, nearestEnemyAngle);
+            sendHitPacket(0, null);
+        }, 111);
+        setTimeout(() => {
+            equipHat(6);
+            move(null);
+        }, 222);
+    };
+
+    const boostTickCrossbow = () => {
+        equipHat(53);
+        place(boostType, nearestEnemyAngle);
+        selectWeapon(secondary);
+        sendHitPacket(1, nearestEnemyAngle);
+        sendHitPacket(0, null);
+        move(nearestEnemyAngle);
+        setTimeout(() => {
+            equipHat(7);
+            selectWeapon(primary);
+            sendHitPacket(1, nearestEnemyAngle);
+            sendHitPacket(0, null);
+        }, 111);
+        setTimeout(() => {
+            equipHat(6);
+            move(null);
+        }, 222);
+    };
+
+    const boostTickRepeaterCrossbow = () => {
+        equipHat(53);
+        place(boostType, nearestEnemyAngle);
+        selectWeapon(secondary);
+        sendHitPacket(1, nearestEnemyAngle);
+        sendHitPacket(0, null);
+        move(nearestEnemyAngle);
+        setTimeout(() => {
+            equipHat(7);
+            selectWeapon(primary);
+            sendHitPacket(1, nearestEnemyAngle);
+            sendHitPacket(0, null);
+        }, 111);
+        setTimeout(() => {
+            equipHat(6);
+            move(null);
+        }, 222);
+    };
+
+    const spikeTick = () => {
+        place(spikeType, nearestEnemyAngle);
+
+        sendHitPacket(1);
+        equipHat(7);
+        selectWeapon(primary);
+
+        setTimeout(() => {
+            equipHat(53);
+
+            setTimeout(() => {
+                equipHat(6);
+                sendHitPacket(0);
+            }, 200);
+        }, 100);
+    };
+
+    const doubleSpikeTick = () => {
+        place(spikeType, nearestEnemyAngle + toRad(45));
+        place(spikeType, nearestEnemyAngle - toRad(45));
+        selectWeapon(primary);
+        equipHat(7);
+        sendHitPacket(1, nearestEnemyAngle);
+        sendHitPacket(0, null);
+        setTimeout(() => {
+            equipHat(53);
+        }, 110);
+        setTimeout(() => {
+            equipHat(6);
+        }, 221);
+    };
+
+    const diamondSpearOneTick = () => {
+        selectWeapon(primary);
+        equipHat(53);
+        setTimeout(() => {
+            equipHat(7);
+            sendHitPacket(1, nearestEnemyAngle);
+        }, 100);
+        setTimeout(() => {
+            selectWeapon(primary);
+            sendHitPacket(0);
+        }, 500);
+        setTimeout(() => {
+            equipHat(6);
+        }, 611);
+    };
+
+    const katanaUpgradeInsta = () => {
+        setTimeout(() => {
+            selectWeapon(primary);
+            equipHat(7);
+            sendHitPacket(1);
+        }, 25);
+        setTimeout(() => {
+            upgrade(4);
+        }, 100);
+        setTimeout(() => {
+            equipHat(53);
+        }, 200);
+        setTimeout(() => {
+            sendHitPacket(0);
+            equipHat(6);
+        }, 375);
+    };
+
+    let heal = () => {
+        setTimeout(() => {
+            place(foodType);
+        }, 1e3 / 25);
+    };
+
+    let heal2 = () => {
+        place(foodType);
+        place(foodType);
+        place(foodType);
+    };
+
+    let placingSpikes = false;
+    let placingBoosts = false;
+    let placingMills = false;
+    let placingTurrets = false;
+    let placingFood = false;
+    let placingWall = false;
+    let placingPad = false;
+    let autoBoosting = false;
+    let autoBoostInterval;
+    let macroMode = false;
+
+    const autoBoost = () => {
+        if (autoBoostInterval) clearInterval(autoBoostInterval);
+
+        autoBoostInterval = setInterval(() => {
+            if (nearestEnemy)
+                abc = Math.sqrt(Math.pow(myPlayer.y - nearestEnemy[2], 2) + Math.pow(myPlayer.x - nearestEnemy[1], 2));
+            let mouseAngle = Math.atan2(mouseY - height / 2, mouseX - width / 2);
+
+            if (abc <= 70) {
+                placeQuad();
+                move(null);
+            }
+
+            place(boostType, mouseAngle);
+            place(spikeType, mouseAngle + toRad(90));
+            place(spikeType, mouseAngle - toRad(90));
+            move(mouseAngle);
+        }, 111);
+    };
+
+    const placeSpikes = () => {
+        if (!placingSpikes) return;
+        place(spikeType);
+        setTimeout(placeSpikes, 33);
+    };
+
+    const placeBoosts = () => {
+        if (!placingBoosts) return;
+        place(boostType);
+        setTimeout(placeBoosts, 33);
+    };
+
+    const placeMills = () => {
+        if (!placingMills) return;
+        place(millType);
+        setTimeout(placeMills, 33);
+    };
+
+    const placeTurrets = () => {
+        if (!placingTurrets) return;
+        place(turretType);
+        setTimeout(placeTurrets, 66);
+    };
+
+    const placeFood = () => {
+        if (!placingFood) return;
+        place(foodType);
+        setTimeout(placeFood, 33);
+    };
+
+    const placeWall = () => {
+        if (!placingWall) return;
+        place(wallType);
+        setTimeout(placeWall, 33);
+    };
+
+    const placePad = () => {
+        if (!placingPad) return;
+        place(spawnPadType);
+        setTimeout(placePad, 33);
+    };
+
+    document.addEventListener('keydown', e => {
+        const key = e.key.toLowerCase();
+        const activeElementId = document.activeElement.id.toLowerCase();
+
+        if (key === "'" && activeElementId !== 'chatbox') {
+            macroMode = !macroMode;
+        }
+
+        if (macroMode) {
+            if (key === 'v' && activeElementId !== 'chatbox') {
+                if (!placingSpikes) {
+                    placingSpikes = true;
+                    placeSpikes();
+                }
+            } else if (key === 'f' && activeElementId !== 'chatbox') {
+                if (!placingBoosts) {
+                    placingBoosts = true;
+                    placeBoosts();
+                }
+            } else if (key === 'n' && activeElementId !== 'chatbox') {
+                if (!placingMills) {
+                    placingMills = true;
+                    placeMills();
+                }
+            } else if (key === 'h' && activeElementId !== 'chatbox') {
+                if (!placingTurrets) {
+                    placingTurrets = true;
+                    placeTurrets();
+                }
+            } else if (key === 'q' && activeElementId !== 'chatbox') {
+                if (!placingFood) {
+                    placingFood = true;
+                    placeFood();
+                }
+            } else if (key === '4' && activeElementId !== 'chatbox') {
+                if (!placingWall) {
+                    placingWall = true;
+                    placeWall();
+                }
+            } else if (key === '9' && activeElementId !== 'chatbox') {
+                if (!placingPad) {
+                    placingPad = true;
+                    placePad();
+                }
+            } else if (key === '' && activeElementId !== 'chatbox') {
+                if (!autoBoosting) {
+                    autoBoosting = true;
+                    autoBoost();
+                }
+            }
+        } else {
+            if (key === 'v' && activeElementId !== 'chatbox') {
+                placingSpikes = false;
+                hold(spikeType);
+            } else if (key === 'f' && activeElementId !== 'chatbox') {
+                placingBoosts = false;
+                hold(boostType);
+            } else if (key === 'n' && activeElementId !== 'chatbox') {
+                placingMills = false;
+                hold(millType);
+            } else if (key === 'h' && activeElementId !== 'chatbox') {
+                placingTurrets = false;
+                hold(turretType);
+            } else if (key === 'q' && activeElementId !== 'chatbox') {
+                placingFood = false;
+                hold(foodType);
+            } else if (key === '4' && activeElementId !== 'chatbox') {
+                placingWall = false;
+                hold(wallType);
+            } else if (key === '9' && activeElementId !== 'chatbox') {
+                placingPad = false;
+                hold(spawnPadType);
+            }
+        }
+    });
+
+    document.addEventListener('keyup', e => {
+        const key = e.key.toLowerCase();
+
+        if (macroMode) {
+            if (key === 'v') {
+                placingSpikes = false;
+            } else if (key === 'f') {
+                placingBoosts = false;
+            } else if (key === 'n') {
+                placingMills = false;
+            } else if (key === 'h') {
+                placingTurrets = false;
+            } else if (key === 'q') {
+                placingFood = false;
+            } else if (key === '4') {
+                placingWall = false;
+            } else if (key === '9') {
+                placingPad = false;
+            } else if (key === '') {
+                autoBoosting = false;
+                clearInterval(autoBoostInterval);
+                doNewSend(['f', [null]]);
+            }
+        }
+    });
+
+    const killCounter = document.querySelector('#killCounter');
+
+    let previousKills = parseInt(killCounter.textContent);
+
+    const observer = new MutationObserver(function (mutations) {
+        mutations.forEach(function (mutation) {
+            let currentKills = parseInt(killCounter.textContent);
+
+            if (currentKills === previousKills + 1) {
+                console.log('turkey dead');
+            }
+
+            previousKills = currentKills;
+        });
+    });
+
+    const config = { childList: true, characterData: true, subtree: true };
+
+    observer.observe(killCounter, config);
+
+    const isInputFocused = () => {
+        const focusedId = document.activeElement.id?.toLowerCase() || '';
+        return ['chatbox', 'allianceinput', 'nameinput'].includes(focusedId);
+    };
+
+    const handleBacktick = () => {
+        instaMode = !instaMode;
+        updateInstaModeText();
+        console.log(instaMode);
+    };
+
+    const handleP = () => {
+        wsSender();
+    };
+
+    const handleR = () => {
+        if (instaMode) {
+            if ([15, 13, 12, 9].includes(secondary)) insta();
+        } else {
+            if ([15, 13, 12, 9].includes(secondary)) reverseInsta();
+        }
+        if (secondary === 10) reverseInstaHammer();
+    };
+
+    const handleY = () => {
+        diamondSpearOneTick();
+    };
+
+    const handleSpace = () => {
+        doubleSpikeTick();
+    };
+
+    const handleK = () => {
+        autoGrinding = !autoGrinding;
+        autoGrind();
+    };
+
+    const handleI = () => {
+        spikeTick();
+    };
+
+    const handleComma = () => {
+        q = !q;
+    };
+
+    const handlePeriod = () => {
+        if (secondary === 9) bigg = !bigg;
+        if (secondary === 12) bigg2 = !bigg2;
+        if (primary === 3) katanaUpgradeInsta();
+    };
+
+    const handleT = () => {
+        if (secondary === 13 && primary === 5) {
+            doNewSend(['c', [0, 40, 0]]);
+            btrb = !btrb;
+        } else if (secondary === 9) {
+            btb = !btb;
+        } else if (secondary === 12) {
+            doNewSend(['c', [0, 40, 0]]);
+            btcb = !btcb;
+        }
+    };
+
+    const handleO = () => {
+        autowindmill = !autowindmill;
+    };
+
+    const keyHandlers = {
+        '`': handleBacktick,
+        r: handleR,
+        y: handleY,
+        ' ': handleSpace,
+        k: handleK,
+        i: handleI,
+        ',': handleComma,
+        '.': handlePeriod,
+        t: handleT,
+        o: handleO,
+        p: handleP
+    };
+
+    document.addEventListener('keydown', e => {
+        if (isInputFocused()) return;
+        const key = e.key.toLowerCase();
+        const handler = keyHandlers[key];
+        if (handler) handler();
+    });
+
+    document.addEventListener('keyup', e => {});
+
+    const isElementVisible = e => e.offsetParent !== null;
+
+    function update() {
+        for (let i = 0; i < 9; i++) {
+            if (isElementVisible(document.getElementById('actionBarItem' + i.toString()))) {
+                primary = i;
+            }
+        }
+        for (let i = 9; i < 16; i++) {
+            if (isElementVisible(document.getElementById('actionBarItem' + i.toString()))) {
+                secondary = i;
+            }
+        }
+        for (let i = 16; i < 19; i++) {
+            if (isElementVisible(document.getElementById('actionBarItem' + i.toString()))) {
+                foodType = i - 16;
+            }
+        }
+        for (let i = 22; i < 26; i++) {
+            if (isElementVisible(document.getElementById('actionBarItem' + i.toString()))) {
+                spikeType = i - 16;
+            }
+        }
+        for (let i = 26; i < 29; i++) {
+            if (isElementVisible(document.getElementById('actionBarItem' + i.toString()))) {
+                millType = i - 16;
+            }
+        }
+        for (let i = 31; i < 33; i++) {
+            if (isElementVisible(document.getElementById('actionBarItem' + i.toString()))) {
+                boostType = i - 16;
+            }
+        }
+        for (let i = 36; i <= 36; i++) {
+            if (isElementVisible(document.getElementById('actionBarItem' + i.toString()))) {
+                spawnPadType = i - 16;
+            }
+        }
+
+        for (let i = 33; i < 39; i++) {
+            if (i === 36) continue;
+            if (isElementVisible(document.getElementById('actionBarItem' + i.toString()))) {
+                turretType = i - 16;
+            }
+        }
+
+        for (let i = 19; i < 22; i++) {
+            if (isElementVisible(document.getElementById('actionBarItem' + i.toString()))) {
+                wallType = i - 16;
+            }
+        }
+    }
+// ==UserScript==
+// @name         New Userscript
+// @namespace    http://tampermonkey.net/
+// @version      2025-08-28
+// @description  try to take over the world!
+// @author       You
+// @match        https://moomoo.io/?server=frankfurt:EZ
+// @icon         https://www.google.com/s2/favicons?sz=64&domain=moomoo.io
+// @grant        none
+// ==/UserScript==
+
+(function() {
+    'use strict';
+
+    // Your code here...
+})();

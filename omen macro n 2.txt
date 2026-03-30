@@ -1,0 +1,1101 @@
+// ==UserScript==
+// @name         omen macro no 2
+// @version      1
+// @description  omenmacro no 2
+// @author       crenexes
+// @match        *://*.moomoo.io/*
+// @match        *://*moomoo.io/*
+// @require      https://cdnjs.cloudflare.com/ajax/libs/socket.io/1.4.5/socket.io.min.js
+// @require      http://code.jquery.com/jquery-3.3.1.min.js
+// @require      https://cdn.jsdelivr.net/npm/msgpack-lite@0.1.26/dist/msgpack.min.js
+// @grant        none
+// @license MIT
+// ==/UserScript==
+
+var nearestEnemy;
+var nearestEnemyAngle;
+var isEnemyNear;
+var antiinsta = true;
+var antiinstaI = false;
+
+var autoaim = false;
+var autoprimary = false;
+var heal = true;
+var autosecondary = false;
+var tick = 1;
+var oldHat;
+var oldAcc;
+var enemiesNear;
+var normalHat;
+var normalAcc;
+var ws;
+const PACKET_MAP = {
+    // wont have all old packets, since they conflict with some of the new ones, add them yourself if you want to unpatch mods that are that old.
+    "33": "9",
+    // "7": "K",
+    "ch": "6",
+    "pp": "0",
+    "13c": "c",
+
+    // most recent packet changes
+    "f": "9",
+    "a": "9",
+    "d": "F",
+    "G": "z"
+}
+let originalSend = WebSocket.prototype.send;
+
+WebSocket.prototype.send = new Proxy(originalSend, {
+    apply: ((target, websocket, argsList) => {
+        let decoded = msgpack.decode(new Uint8Array(argsList[0]));
+
+        if (PACKET_MAP.hasOwnProperty(decoded[0])) {
+            decoded[0] = PACKET_MAP[decoded[0]];
+        }
+
+        return target.apply(websocket, [msgpack.encode(decoded)]);
+    })
+});
+let boostspike = false;
+function bbb22m1 () {
+    if (!insta) {
+        doNewSend(["6", ["a"]]);
+    }
+}
+function bbb22m2 () {
+    if (!insta) {
+        doNewSend(["6", ["aa"]]);
+    }
+}
+function bbb22m3 () {
+    if (!insta) {
+        doNewSend(["6", ["aa."]]);
+    }
+}
+function bbb22m4 () {
+    if (!insta) {
+        doNewSend(["6", ["a.."]]);
+    }
+}
+function bbb22m5 () {
+    if (!insta) {
+        doNewSend(["6", ["..."]]);
+    }
+}
+function bbb22m6 () {
+    if (!insta) {
+        doNewSend(["6", ["..a"]]);
+    }
+}
+function bbb22m7 () {
+    if (!insta) {
+        doNewSend(["6", ["a"]]);
+    }
+}
+let ccc33m0Interval;
+function ccc33m0() {
+    clearInterval(ccc33m0Interval);
+    ccc33m0Interval = setInterval(() => {
+        bbb22m1();
+        setTimeout(() => bbb22m2(), 400);
+        setTimeout(() => bbb22m3(), 800);
+        setTimeout(() => bbb22m4(), 1200);
+        setTimeout(() => bbb22m5(), 1600);
+        setTimeout(() => bbb22m6(), 2000);
+        setTimeout(() => bbb22m7(), 2400);
+    }, 2800);
+}
+
+function _2Ccc33m0() {
+    clearInterval(ccc33m0Interval);
+}
+function sp(angle) {
+    doNewSend(["D", [angle]]);
+}
+function aaa22m1() {
+    if (!insta) sp(0);
+    clearTimeout(spinTimeouts[1]);
+    spinTimeouts[2] = setTimeout(aaa22m2, 100);
+}
+function aaa22m2() {
+    if (!insta) sp(20);
+    clearTimeout(spinTimeouts[2]);
+    spinTimeouts[3] = setTimeout(aaa22m3, 100);
+}
+function aaa22m3() {
+    if (!insta) sp(40);
+    clearTimeout(spinTimeouts[3]);
+    spinTimeouts[4] = setTimeout(aaa22m4, 100);
+}
+function aaa22m4() {
+    if (!insta) sp(60);
+    clearTimeout(spinTimeouts[4]);
+    spinTimeouts[5] = setTimeout(aaa22m5, 100);
+}
+function aaa22m5() {
+    if (!insta) sp(80);
+    clearTimeout(spinTimeouts[5]);
+    spinTimeouts[6] = setTimeout(aaa22m6, 100);
+}
+function aaa22m6() {
+    if (!insta) sp(100);
+    clearTimeout(spinTimeouts[6]);
+    spinTimeouts[7] = setTimeout(aaa22m7, 100);
+}
+function aaa22m7() {
+    if (!insta) sp(120);
+    clearTimeout(spinTimeouts[7]);
+    spinTimeouts[8] = setTimeout(aaa22m8, 100);
+}
+function aaa22m8() {
+    if (!insta) sp(140);
+    clearTimeout(spinTimeouts[8]);
+    spinTimeouts[9] = setTimeout(aaa22m9, 100);
+}
+function aaa22m9() {
+    if (!insta) sp(160);
+    clearTimeout(spinTimeouts[9]);
+    spinTimeouts[10] = setTimeout(aaa22m10, 100);
+}
+function aaa22m10() {
+    if (!insta) sp(180);
+    clearTimeout(spinTimeouts[10]);
+    spinTimeouts[11] = setTimeout(aaa22m11, 100);
+}
+function aaa22m11() {
+    if (!insta) sp(200);
+    clearTimeout(spinTimeouts[11]);
+    spinTimeouts[12] = setTimeout(aaa22m12, 100);
+}
+function aaa22m12() {
+    if (!insta) sp(220);
+    clearTimeout(spinTimeouts[12]);
+    spinTimeouts[13] = setTimeout(aaa22m13, 100);
+}
+function aaa22m13() {
+    if (!insta);sp(240);
+    clearTimeout(spinTimeouts[13]);
+    spinTimeouts[14] = setTimeout(aaa22m14, 100);
+}
+function aaa22m14() {
+    if (!insta) sp(260);
+    clearTimeout(spinTimeouts[14]);
+    spinTimeouts[15] = setTimeout(aaa22m15, 100);
+}
+function aaa22m15() {
+    if (!insta) sp(280);
+    clearTimeout(spinTimeouts[15]);
+    spinTimeouts[16] = setTimeout(aaa22m16, 100);
+}
+function aaa22m16() {
+    if (!insta) sp(300);
+    clearTimeout(spinTimeouts[16]);
+    spinTimeouts[17] = setTimeout(aaa22m17, 100);
+}
+function aaa22m17() {
+    if (!insta) sp(320);
+    clearTimeout(spinTimeouts[17]);
+    spinTimeouts[18] = setTimeout(aaa22m18, 100);
+}
+function aaa22m18() {
+    if (!insta) sp(340);
+    clearTimeout(spinTimeouts[18]);
+    spinTimeouts[1] = setTimeout(aaa22m1, 100);
+}
+
+let hue = 0;
+setInterval(function () {
+    if (window.config && window.config.skinColors) {
+        for (let i = 0; i < window.config.skinColors.length; i++) {
+            window.config.skinColors[i] = "hsl(" + hue + ",100%,50%)";
+        }
+        hue += Math.random() * 3;
+        if (hue > 360) hue = 0;
+    }
+}, 10);
+function doNewSend(sender) {
+    ws.send(new Uint8Array(Array.from(msgpack5.encode(sender))));
+}
+let auaee = false;
+let aaef = null;
+
+function aeff0as() {
+    aaef = setInterval(() => {
+        doNewSend(["c", [1, 6, 0]]);
+        setTimeout(() => {
+            doNewSend(["c", [1, 7, 0]]);
+        }, 500);
+        setTimeout(() => {
+            doNewSend(["c", [1, 53, 0]]);
+        }, 1000);
+        setTimeout(() => {
+            doNewSend(["c", [1, 20, 0]]);
+        }, 1500);
+    }, 2500);
+}
+
+function saeff0as() {
+    clearInterval(aaef);
+    aaef = null;
+}
+let spinEnabled = true;
+let spinTimeouts = {};
+let ProcessInsta = false;
+let Trapped = false;
+let aimer = false;
+let doClickHat = false;
+// how has nobody made this in their skids sob - omen
+// nvm i dont even use it lol
+function hat (thing, id, index) {
+    doNewSend(["c", [thing, id, 0]]);
+}
+function acc (thing, id, index) {
+    doNewSend(["c", [thing, id, 1]]);
+}
+var safeAngle;
+let mouseX;
+let mouseY;
+let width;
+let height;
+let coreURL = new URL(window.location.href);
+window.sessionStorage.force = coreURL.searchParams.get("fc");
+
+function aim(x, y) {
+    var cvs = document.getElementById("touch-controls-fullscreen");
+    cvs.dispatchEvent(new MouseEvent("mousemove", {
+        clientX: x,
+        clientY: y
+    }));
+}
+var millType;
+var msgpack5 = window.msgpack;
+var boostDir;
+var myPlayeroldx;
+var myPlayeroldy;
+var automillx = 10;
+var automilly = 10;
+var walkmillhaha = false;
+let myPlayer = {
+    id: null,
+    x: null,
+    y: null,
+    dir: null,
+    object: null,
+    weapon: null,
+    clan: null,
+    isLeader: null,
+    hat: null,
+    accessory: null,
+    isSkull: null
+};
+document.msgpack = window.msgpack;
+
+function n() {
+    this.buffer = new Uint8Array([0]);
+    Object.setPrototypeOf(this.buffer, Uint8Array.prototype);
+    this.type = 0;
+}
+WebSocket.prototype.oldSend = WebSocket.prototype.send;
+WebSocket.prototype.send = function(m) {
+    if (!ws) {
+        document.ws = this;
+        ws = this;
+        socketFound(this);
+    }
+    this.oldSend(m);
+};
+
+function socketFound(socket) {
+    socket.addEventListener("message", function(message) {
+        handleMessage(message);
+    });
+}
+
+function handleMessage(m) {
+    let temp = msgpack5.decode(new Uint8Array(m.data));
+    let data;
+    if (temp.length > 1) {
+        data = [temp[0], ...temp[1]];
+        if (data[1] instanceof Array) {
+            data = data;
+        }
+    } else {
+        data = temp;
+    }
+    let item = data[0];
+    if (!data) {
+        return;
+    }
+    // anti trap
+    if (item == "C" && myPlayer.id == null) {
+        myPlayer.id = data[1];
+    }
+    let lastDamageTick = 0;
+    let HP = 100;
+    let gameTick = 0;
+    var shame = 0;
+    let shameTime,
+        damageTimes = 0;
+    if (item == "O" && data[1] == myPlayer.id) {
+        gameTick = 0;
+        lastDamageTick = 0;
+        shame = 0;
+        HP = 100;
+        shameTime = 0;
+        if (item == "O" && data[1] == myPlayer.id) {
+            let damage = HP - data[2];
+            HP = data[2];
+            if (damage <= -1) {
+                damageTimes++;
+                if (!lastDamageTick) return;
+                let healTime = gameTick - lastDamageTick;
+                lastDamageTick = 0;
+                if (healTime <= 1) {
+                    shame = shame++;
+                } else {
+                    shame = Math.max(0, shame - 2);
+                }
+            } else {
+                lastDamageTick = gameTick;
+            }
+        }
+        function healer() {
+            for (let i = 0; i < healthBased(); i++) {
+                place(foodType);
+            }
+        }
+        function heal(timer){
+            setTimeout(() => {
+                healer();
+            }, timer);
+        }
+        function healthBased() {
+            if (data[2] == 100) {
+                return 0;
+            }
+            if (myPlayer.hat != 45 && myPlayer.hat != 56) {
+                return Math.ceil((100 - data[2]) / 40);
+            }
+            return 0;
+        }
+        // autoheal
+        if(item == "O" && data[1] == myPlayer.id) {
+            if(data[2] < 100 && data[2] > 0){
+                doNewSend(["ch", [`Dmg: ${100-data[2]}`]]);
+            }
+        }
+        if (typeof window.baseHealwowow === "undefined") window.baseHealwowow = false;
+        let dmg = 100 - data[2];
+        if (dmg <= 6 && window.baseHealwowow) {
+            console.log("condition 1 called");
+            // antio shame
+            setTimeout(() => place(foodType), 500);
+        }
+        else if (dmg <= 50 && window.baseHealwowow) {
+            console.log("condition 2 called");
+            setTimeout(() => healer(), 50);
+            setTimeout(() => {
+                doNewSend(["c", [0, 7, 0]]);
+            }, 300);
+            setTimeout(() => {
+                doNewSend(["c", [0, 6, 0]]);
+            }, 620);
+        }
+        else if (data[2] != 100 && !window.baseHealwowow) {
+            console.log("backup condition called");
+            setTimeout(() => healer(), 30);
+            window.baseHealwowow = true;
+        }
+        else {
+            window.baseHealwowow = false;
+        }
+    }
+    if (item === "H") {
+        const objects = [];
+
+        for (let i = 0; i < data[1].length; i += 8) {
+            const objectData = data[1].slice(i, i + 8);
+            objects.push(objectData);
+        }
+
+        for (const obj of objects) {
+            const [ , objX, objY, , , , objType, objOwnerId ] = obj;
+            const isEnemyTrap = objType === 15 && objOwnerId !== myPlayer.id;
+            if (!isEnemyTrap) continue;
+
+            const dx = myPlayer.x - objX;
+            const dy = myPlayer.y - objY;
+            const distance = Math.hypot(dx, dy);
+
+            if (distance < 120) {
+                const spikeAngles = Array.from({ length: 6 }, (_, i) => myPlayer.dir + toRad(i * 60)); // fewer hits
+                for (const angle of spikeAngles) {
+                    place(spikeType, angle);
+                }
+            }
+        }
+    }
+    if (data[0] == "6" && data[1] == myPlayer.id && data[2].split(' ')[0] == PREFIX+"help") {
+        setTimeout( () => {
+            doNewSend(["6", ["! iw = invisible weapon"]]);
+        }, 2000);
+        setTimeout( () => {
+            doNewSend(["6", ["! clan = Create Any Clan"]]);
+        }, 3000);
+        setTimeout( () => {
+            doNewSend(["6", ["! unclan = Leave Your Clan"]]);
+        }, 4000);
+        setTimeout( () => {
+            doNewSend(["6", ["! axe = greater axe"]]);
+        }, 5000);
+        setTimeout( () => {
+            doNewSend(["6", ["! mill+pike =powermill+spike"]]);
+        }, 6000);
+        setTimeout( () => {
+            doNewSend(["6", ["! km = katana musket"]]);
+        }, 7000);
+        setTimeout( () => {
+            doNewSend(["6", ["! km = katana hammer"]]);
+        }, 8000);
+        setTimeout( () => {
+            doNewSend(["6", ["! pm = polearm musket"]]);
+        }, 9000);
+        setTimeout( () => {
+            doNewSend(["6", ["! sh = stick hammer"]]);
+        }, 10000);
+        setTimeout( () => {
+            doNewSend(["ch", ["! gm = axe hammer"]]);
+        }, 11000);
+        setTimeout( () => {
+            doNewSend(["6", ["! katana = katana"]]);
+        }, 13000);
+        setTimeout( () => {
+            doNewSend(["6", ["! rb = reapter bow"]]);
+        }, 15000);
+        setTimeout( () => {
+            doNewSend(["6", ["! dp = dagger powermill"]]);
+        }, 16000);
+        setTimeout( () => {
+            doNewSend(["6", ["! mill = powermill "]]);
+        }, 17000);
+        setTimeout( () => {
+            doNewSend(["6", ["! gb = great axe + bow?"]]);
+        }, 18000);
+        setTimeout( () => {
+            doNewSend(["6", ["! khp= katana+hammer+pad"]]);
+        }, 19000);
+        setTimeout( () => {
+            doNewSend(["6", ["! join = join any clan"]]);
+        }, 20000);
+        setTimeout( () => {
+            doNewSend(["6", ["! leave = leave clan "]]);
+        }, 21000);
+        setTimeout( () => {
+            doNewSend(["6", ["! Food = Farm food"]]);
+        }, 22000);
+        setTimeout( () => {
+            doNewSend(["6", ["! Wood = Farm Wood"]]);
+        }, 23000);
+        setTimeout( () => {
+            doNewSend(["6", ["! Stone = Farm Stone"]]);
+        }, 24000);
+        setTimeout( () => {
+            doNewSend(["6", ["! Gold = Farm Gold"]]);
+        }, 25000);
+        setTimeout( () => {
+            doNewSend(["6", ["! Stop = Stop Farm "]]);
+        }, 26000);
+    }
+
+    if (data[0] == "6" && data[1] == myPlayer.id && data[2].split(' ') == PREFIX + "iw") {
+        doNewSend(['5', ['length', !0]]);
+        setTimeout(() => {
+            doNewSend(["ch", ["Sh."]]);
+        }, 500);
+    }
+    if (data[0] == "6" && data[1] == myPlayer.id && data[2].split(' ') == PREFIX + "rb") {
+        doNewSend(["6", [13]]);
+        setTimeout(() => {
+            doNewSend(["ch", ["Bow spam "]]);
+        }, 500);
+    }
+    if (data[0] == "6" && data[1] == myPlayer.id && data[2].split(' ') == PREFIX + "mill+pike") {
+        doNewSend(["6", [28]]);
+        doNewSend(["6", [25]]);
+        setTimeout(() => {
+            doNewSend(["ch", ["mill pike"]]);
+        }, 500);
+    }
+    if (data[0] == "6" && data[1] == myPlayer.id && data[2].split(' ') == PREFIX + "katana") {
+        doNewSend(["6", [4]]);
+        setTimeout(() => {
+            doNewSend(["ch", ["Katana Slected"]]);
+        }, 500);
+    }
+    if (data[0] == "6" && data[1] == myPlayer.id && data[2].split(' ') == PREFIX + "axe") {
+        doNewSend(["6", [2]]);
+        setTimeout(() => {
+            doNewSend(["ch", ["Axe Slected"]]);
+        }, 500);
+    }
+    //Some Thing :)
+    if (data[0] == "6" && data[1] == myPlayer.id && data[2].split(' ')[0] == PREFIX+"unClan") {
+        setTimeout(() => {
+            doNewSend(["ch", ["Left Clan"]]);
+            doNewSend(["9", [null]])
+        },500);
+    }
+    if (item == "6") {
+        let ch = data; //!leave !join !clan
+        if ((ch[2].toLocaleLowerCase()).split(' ')[0] == '!clan' && ch[1] == myPlayer.id) {
+            doNewSend(['L', [ch[2].toLocaleLowerCase().split(' ')[1]]]);
+            setTimeout(() => {
+                doNewSend(["ch", ["clan '"+ch[2].toLocaleLowerCase().split(' ')[1]+"' created"]]);
+            },500);
+        }
+        if ((ch[2].toLocaleLowerCase()).split(' ')[0] == '!join' && ch[1] == myPlayer.id) {
+            doNewSend(['b', [ch[2].toLocaleLowerCase().split(' ')[1]]]);
+            setTimeout(() => {
+                doNewSend(["ch", ["try to join '"+ch[2].toLocaleLowerCase().split(' ')[1]+"'"]]);
+            },500);
+        }
+        if ((ch[2].toLocaleLowerCase()).split(' ')[0] == '!unclan' && ch[1] == myPlayer.id) {
+            setTimeout(() => {
+                doNewSend(["ch", ["left clan '"+myPlayer.clan+"'"]]);
+                doNewSend(['N', [undefined]]);
+            },500);
+        }
+        if ((ch[2].toLocaleLowerCase()).split(' ')[0] == '!leave' && ch[1] == myPlayer.id) {
+            setTimeout(() => {
+                doNewSend(["6", ["left clan '"+myPlayer.clan+"'"]]);
+                doNewSend(['N', [undefined]]);
+            },500);
+        }
+    }
+    var PREFIX = "!"
+    if (data[0] == "6" && data[1] == myPlayer.id && data[2].split(' ') == PREFIX + "km") {
+        doNewSend(["H", [3]]);
+        doNewSend(["H", [17]]);
+        doNewSend(["H", [31]]);
+        doNewSend(["H", [23]]);
+        doNewSend(["H", [9]]);
+        doNewSend(["H", [33]]);
+        doNewSend(["H", [4]]);
+        doNewSend(["H", [15]]);
+        setTimeout(() => {
+            doNewSend(["ch", ["Katana Musket "]]);
+        }, 500);
+    }
+    if(data[0] == "6" && data[1] == myPlayer.id && data[2].split(' ') == PREFIX + "dash") {
+        ws.oldSend(normalDashPacket)
+        doNewSend(["ch", ["dashing ahah"]]);
+    }
+
+    if (item === "a" && Array.isArray(data[1])) {
+        enemiesNear = [];
+        for (let i = 0; i < data[1].length; i += 13) {
+            const object = data[1].slice(i, i + 13);
+            if (object[0] === myPlayer.id) {
+                myPlayer.x = object[1];
+                myPlayer.y = object[2];
+                myPlayer.dir = object[3];
+                myPlayer.object = object[4];
+                myPlayer.weapon = object[5];
+                myPlayer.clan = object[7];
+                myPlayer.isLeader = object[8];
+                myPlayer.hat = object[9];
+                myPlayer.accessory = object[10];
+                myPlayer.isSkull = object[11];
+            } else if (object[7] !== myPlayer.clan || object[7] === null) {
+                enemiesNear.push(object);
+            }
+        }
+        nearestEnemy = enemiesNear.length > 0 ? enemiesNear.sort((a,b) => dist(a, myPlayer) - dist(b, myPlayer))[0] : null;
+        if (nearestEnemy) {
+            nearestEnemyAngle = Math.atan2(nearestEnemy[2]-myPlayer.y, nearestEnemy[1]-myPlayer.x);
+            const distance = Math.hypot(myPlayer.x - nearestEnemy[1], myPlayer.y - nearestEnemy[2]);
+            if (distance <= 200) {
+                isEnemyNear = true;
+                if(!autoaim && myPlayer.hat != 7 && myPlayer.hat != 53) {
+                    normalHat = 6;
+                    if(primary != 8) normalAcc = 19;
+                }
+            }
+        } else {
+            nearestEnemyAngle = myPlayer.dir;
+            isEnemyNear = false;
+        }
+        if (automillx == false) {
+            automillx = myPlayer.x;
+        }
+        if (automilly == false) {
+            automilly = myPlayer.y;
+        }
+        if (myPlayeroldy != myPlayer.y || myPlayeroldx != myPlayer.x) {
+            if (walkmillhaha) {
+                if (Math.hypot(myPlayer.y - automilly, myPlayer.x - automillx) > 100) {
+                    place(millType, Math.atan2(myPlayeroldy - myPlayer.y, myPlayeroldx - myPlayer.x) + toRad(78));
+                    place(millType, Math.atan2(myPlayeroldy - myPlayer.y, myPlayeroldx - myPlayer.x) - toRad(78));
+                    place(millType, Math.atan2(myPlayeroldy - myPlayer.y, myPlayeroldx - myPlayer.x) - toRad(0));
+                    doNewSend(["D", [Math.atan2(mouseY - height / 2, mouseX - width / 2)]]);
+                    automillx = myPlayer.x;
+                    automilly = myPlayer.y;
+                }
+            }
+            if (boostspike) {
+                if (Math.hypot(myPlayer.y - automilly, myPlayer.x - automillx) > 140) {
+                    place(spikeType, Math.atan2(myPlayeroldy - myPlayer.y, myPlayeroldx - myPlayer.x) + toRad(79));
+                    place(spikeType, Math.atan2(myPlayeroldy - myPlayer.y, myPlayeroldx - myPlayer.x) - toRad(79));
+                    place(boostType, Math.atan2(myPlayer.y - myPlayeroldy, myPlayer.x - myPlayeroldx));
+                    doNewSend(["D", [Math.atan2(mouseY - height / 2, mouseX - width / 2)]]);
+                    automillx = myPlayer.x;
+                    automilly = myPlayer.y;
+                }
+            }
+            myPlayeroldx = myPlayer.x;
+            myPlayeroldy = myPlayer.y;
+        }
+    }
+    update();
+}
+let scrollTimeout;
+window.addEventListener("wheel", function(event) {
+    if (event.deltaY > 0) {
+        doNewSend(["c", [0, 7, 0]]);
+    }
+    clearTimeout(scrollTimeout);
+    scrollTimeout = setTimeout(() => {
+        doNewSend(["c", [0, 6, 0]]);
+    }, 280);
+}, false);
+function place(id, angle = Math.atan2(mouseY - height / 2, mouseX - width / 2)) {
+    doNewSend(["z", [id, null]]);
+    doNewSend(["F", [1, angle]]);
+    doNewSend(["F", [0, angle]]);
+    doNewSend(["z", [myPlayer.weapon, true]]);
+    doNewSend(["z", [id, null]]);
+    doNewSend(["F", [1, angle]]);
+    doNewSend(["F", [0, angle]]);
+    doNewSend(["z", [myPlayer.weapon, true]]);
+}
+//example ranges below
+//range (460.2 - 504.6)
+//range (660 -701) - 815.4
+//range 937.5 - 993                                    !suboptimal(no turret insta)
+//range (465.75 - 504.6)           !marksman(musket)   !redundant(lower range)
+//range (460.2 - 534.5) - 624.48   !marksman(musket)
+//range (660 - 701) - 815.4        !marksman(musket)   !redundant(same as #2)
+//range (465.75 - 534.5) - 624.48  !marksman(both)
+//>>all below use marksman with bow instead of turret gear
+//range 797.64 - 904.2                                 !suboptimal(no turret insta)
+//range 1028.52 - 1215                                 !suboptimal(no turret insta)
+//range 1303.8 - 1492.5                                !suboptimal(no turret insta)
+//range 1703.4 - 1721.16                               !suboptimal(no turret insta)
+//range 826.5 - 904.2              !marksman(crossbow) !suboptimal(no turret insta)
+//range 1187.25 - 1259.4           !marksman(crossbow) !suboptimal(no turret insta)
+//range 566.76 - 624.48            !marksman(musket)   !suboptimal(no turret insta)
+//range 797.64 - 937.5             !marksman(musket)   !suboptimal(no turret insta)
+//range 1143.96 - 1215             !marksman(musket)   !suboptimal(no turret insta)
+//range 566.76 - 624.48            !marksman(both)     !suboptimal(no turret insta)
+//range 826.5 - 1028.52            !marksman(both)     !suboptimal(no turret insta)
+//range 1187.25 - 1259.4           !marksman(both)     !suboptimal(no turret insta)
+let normalDashPacket = new Uint8Array([135, 102 * 9999999999999999, 37, 116, 94, 162, 4444, 210, 28, 223, 1, 13, 113, 180, 99 * 99 * 99]);
+let insta = false;
+class Combat {
+    constructor() {
+        // not rly sure if i need variables but ig ill put some here if i need
+    }
+    darkagething() {
+        doNewSend(["6", ["omen is proe"]]);
+        doNewSend(["c", [0, 53, 0]]);
+        doNewSend(["z", [secondary, true]]);
+        doNewSend(["F", [1]]);
+        setTimeout(() => doNewSend(["H", [12]]), 460);
+        setTimeout(() => doNewSend(["H", [15]]), 534);
+        setTimeout(() => {
+            doNewSend(["c", [0, 6, 0]]);
+            doNewSend(["F", [0]]);
+        }, 560); // push slightly later
+
+    }
+    hackmodhaha () {
+        doNewSend(["F", [1]]);
+        doNewSend(["z", [15, true]]);
+        setTimeout(() => {
+            doNewSend(["z", [7, true]]);
+            doNewSend(["c", [0,7,0]]);
+        }, 120);
+        setTimeout(() => {
+            doNewSend(["z", [12, true]]);
+            doNewSend(["c", [0,20,0]]);
+        }, 240);
+        setTimeout(() => {
+            doNewSend(["z", [4, true]]);
+            doNewSend(["c", [0,7,0]]);
+        }, 360);
+        setTimeout(() => {
+            doNewSend(["z", [15, true]]);
+            doNewSend(["c", [0,53,0]]);
+        }, 700);
+        setTimeout(()=>{
+            doNewSend(["F", [0]]);
+        },1400);
+    }
+    normalI() {
+        doNewSend(["F", [1]]);
+        setTimeout(() => {
+            spinEnabled = false;
+            insta = true;
+            // add chat if want
+            doNewSend(["6", ["Why Die???"]]);
+            doNewSend(["c", [0, 7, 0]]);
+            doNewSend(["z", [primary, true]]);
+            doNewSend(["F", [1]]);
+            setTimeout(() => {
+                doNewSend(["c", [0, 53, 0]]);
+                doNewSend(["z", [secondary, true]]);
+            }, 120);
+            setTimeout(() => {
+                doNewSend(["z", [primary, true]]);
+                doNewSend(["F", [0, null]]);
+                doNewSend(["c", [0, 6, 0]]);
+            }, 600);
+            setTimeout(() => {
+                doNewSend(["6", ["Reloading..."]]);
+
+                doNewSend(["z", [secondary, true]]);
+            }, 700);
+            setTimeout(() => {
+                doNewSend(["6", ["Reloaded!"]]);
+
+                doNewSend(["z", [primary, true]]);
+                insta = false;
+            }, 2100);
+        }, 50);
+    }
+    spiketick() {
+        nearestEnemy = (enemiesNear && enemiesNear.length > 0 && dist(enemiesNear.sort((a,b) => dist(a, myPlayer) - dist(b, myPlayer))[0], myPlayer) <= 150) ? enemiesNear[0] : null;
+        if(nearestEnemy) {
+            doNewSend(["6", [spam(true, 5)]]);
+            doNewSend(["z", [primary, true]]);
+            doNewSend(["c", [0, 7, 0]]);
+            place(spikeType,myPlayer.dir + toRad(62));
+            place(spikeType,myPlayer.dir - toRad(62));
+            setTimeout(() => {
+                doNewSend(["c", [0, 6, 0]]);
+            }, 500);
+        }
+    }
+    reverseI() {
+        let s = doNewSend
+        insta = true;
+        spinEnabled = false;
+        doNewSend(["z", [secondary, true]]);
+        s(['c', [0, 53, 0]]);
+        doNewSend(["F", [1]]);
+        setTimeout(() => {
+            s(['z', [primary, true]]);
+            s(['c', [0, 7, 0]]);
+            s(['F', [0]]);
+        }, 111);
+        setTimeout(() => {
+            doNewSend(["F", [0, null]]);
+            doNewSend(["c", [0, 6, 0]]);
+        }, 600);
+        setTimeout(() => {
+            doNewSend(["z", [secondary, true]]);
+        }, 700);
+        setTimeout(() => {
+            doNewSend(["z", [primary, true]]);
+            insta = false;
+        }, 2100);
+        spinEnabled = true;;
+
+    }
+}
+function spam(space, chance) {
+    let result = '';
+    let characters;
+    if(space) {
+        characters = myPlayer.name;
+    }
+    if(space) {
+        characters = characters.padStart((30 - characters.length) / 2 + characters.length)
+        characters = characters.padEnd(30);
+    }
+    let count = 0;
+    for (let i = 0; i < characters.length; i++ ) {
+        if(Math.floor(Math.random() * chance) == 0 && characters.charAt(i) != "-" && count < 0 && characters.charAt(i) != " ") {
+            result += "";
+            count++
+        } else {
+            result += characters.charAt(i);
+        }
+    }
+    return result;
+}
+let cambat = new Combat;
+document.addEventListener("keydown", function(a) {
+    if( document.activeElement.id.toLowerCase() !== "chatbox" ) {
+        if (a.key == "z" && document.activeElement.id.toLowerCase() !== "chatbox") {
+            walkmillhaha = !walkmillhaha;
+        } else if(a.key =="o") {
+            sendNextLine();
+        } else if(a.key == "k") {
+            cambat.darkagething();
+        } else if(a.key == "y") {
+            cambat.hackmodhaha();
+        } else if(a.key == "r") {
+            cambat.normalI();
+        } else if(a.key == "t") {
+            cambat.reverseI();
+        } else if(a.keyCode == 32) {
+            cambat.spiketick();
+        } else if (a.key == "p") {
+            if (ccc33m0Interval) {
+                _2Ccc33m0();
+                doNewSend(["6", ["_0ebx: off"]]);
+            } else {
+                ccc33m0();
+                doNewSend(["6", ["xbe0_: onn"]]);
+            }
+        } else if(a.key == "g") {
+            boostspike = !boostspike;
+        } else if(a.key == "g") {
+            // adding boosttick
+        } else if (a.key == "b") {
+            auaee = !auaee;
+            if (auaee) {
+                aeff0as();
+                doNewSend(["6", ["Auto buy: ON"]]);
+            } else {
+                saeff0as();
+                doNewSend(["6", ["Auto buy: OFF"]]);
+            }
+        }
+        else if (event.key === "l") {
+            if (document.activeElement.id?.toLowerCase() !== "chatBox") {
+                if (spinEnabled) {
+                    doNewSend(["6", ["Off :AutoSpin"]]);
+                    for (let id in spinTimeouts) clearTimeout(spinTimeouts[id]);
+                    spinEnabled = false;
+                } else {
+                    doNewSend(["6", ["Onn :AutoSpin"]]);
+                    spinTimeouts[1] = setTimeout(aaa22m1, 1);
+                    spinEnabled = true;
+                }
+            }
+        }
+    }
+});
+
+function isElementVisible(options) {
+    return options.offsetParent !== null;
+}
+
+function toRad(degrees) {
+    return degrees * 0.01745329251;
+}
+
+function dist(p1, p) {
+    return Math.sqrt(Math.pow(p.y - p1[2], 2) + Math.pow(p.x - p1[1], 2));
+}
+let primary, secondary, foodType, wallType, spikeType, mineType,boostType,turretType, spawnpadType;
+function update() {
+    for (let i = 0; i < 9; i++) {
+        if (isElementVisible(document.getElementById("actionBarItem" + i.toString()))) {
+            primary = i;
+        }
+    }
+
+    for (let i = 9; i < 16; i++) {
+        if (isElementVisible(document.getElementById("actionBarItem" + i.toString()))) {
+            secondary = i;
+        }
+    }
+
+    for (let i = 16; i < 19; i++) {
+        if (isElementVisible(document.getElementById("actionBarItem" + i.toString()))) {
+            foodType = i - 16;
+        }
+    }
+
+    for (let i = 19; i < 22; i++) {
+        if (isElementVisible(document.getElementById("actionBarItem" + i.toString()))) {
+            wallType = i - 16;
+        }
+    }
+
+    for (let i = 22; i < 26; i++) {
+        if (isElementVisible(document.getElementById("actionBarItem" + i.toString()))) {
+            spikeType = i - 16;
+        }
+    }
+
+    for (let i = 26; i < 29; i++) {
+        if (isElementVisible(document.getElementById("actionBarItem" + i.toString()))) {
+            millType = i - 16;
+        }
+    }
+
+    for (let i = 29; i < 31; i++) {
+        if (isElementVisible(document.getElementById("actionBarItem" + i.toString()))) {
+            mineType = i - 16;
+        }
+    }
+
+    for (let i = 31; i < 33; i++) {
+        if (isElementVisible(document.getElementById("actionBarItem" + i.toString()))) {
+            boostType = i - 16;
+        }
+    }
+
+    for (let i = 33; i < 39; i++) {
+        if (isElementVisible(document.getElementById("actionBarItem" + i.toString())) && i != 36) {
+            turretType = i - 16;
+        }
+    }
+
+    spawnpadType = 36;
+}
+const balwt = [
+    { time: 0, line: "Nani mo kikoenai" },
+    { time: 4, line: "Nani mo kikoenai" },
+    { time: 8, line: "Nani mo mie nai" },
+    { time: 12, line: "Nani mo mie nai" },
+
+    { time: 16, line: "Koko wa dore kurai no yami nan darou" },
+    { time: 20, line: "Soko wa dore kurai no toki ga aru no" },
+
+    { time: 24, line: "Kowaku wa nai wa" },
+    { time: 28, line: "Fueru koto mo nai" },
+    { time: 32, line: "Dakedo sukoshi zutsu" },
+    { time: 36, line: "Chikazuite iru no" },
+
+    { time: 40, line: "Tameratte wa nigedashite" },
+    { time: 44, line: "Yurayura to kokoro yurarete" },
+    { time: 48, line: "Soredemo watashi wa" },
+    { time: 52, line: "Kono me o aketeiru" },
+
+    { time: 56, line: "Yami o saku yami ni ochite" },
+    { time: 60, line: "Yume no naka e to samayou" },
+    { time: 64, line: "Nani ga honmono ka wakaranai mama" },
+
+    { time: 68, line: "Shizuka ni wara u anata no koe" },
+    { time: 72, line: "Nani mo ienai mama" },
+    { time: 76, line: "Yurayura to" },
+    { time: 80, line: "Kono mi o makasete" },
+
+    { time: 84, line: "Nani mo shiranai" },
+    { time: 88, line: "Nani mo wasurenai" },
+    { time: 92, line: "Kono tokoro kara" },
+    { time: 96, line: "Derareru no kana" },
+
+    { time: 100, line: "Kowaku wa nai wa" },
+    { time: 104, line: "Fueru koto mo nai" },
+    { time: 108, line: "Dakedo sukoshi zutsu" },
+    { time: 112, line: "Miushinatte iku no" },
+
+    { time: 116, line: "Tameratte wa nigedashite" },
+    { time: 120, line: "Yurayura to kokoro yurarete" },
+    { time: 124, line: "Soredemo watashi wa" },
+    { time: 128, line: "Kono me o aketeiru" },
+
+    { time: 132, line: "Yami o saku yami ni ochite" },
+    { time: 136, line: "Yume no naka e to samayou" },
+    { time: 140, line: "Nani ga honmono ka wakaranai mama" },
+
+    { time: 144, line: "Shizuka ni wara u anata no koe" },
+    { time: 148, line: "Nani mo ienai mama" },
+    { time: 152, line: "Yurayura to" },
+    { time: 156, line: "Kono mi o makasete" },
+
+    { time: 160, line: "Itsuka wa kieru anata no uta" },
+    { time: 164, line: "Itsuka wa kieru watashi no koe" },
+    { time: 168, line: "Sore demo ii no" },
+    { time: 172, line: "Kowakunai wa" },
+
+    { time: 176, line: "Mou nani mo kikoenai" },
+    { time: 180, line: "Mou nani mo mienai" },
+    { time: 184, line: "Anata no te ni furerarenai" },
+
+    { time: 188, line: "Yami o saku yami ni ochite" },
+    { time: 192, line: "Yume no naka e to samayou" },
+    { time: 196, line: "Nani ga honmono ka wakaranai mama" },
+
+    { time: 200, line: "Shizuka ni wara u anata no koe" },
+    { time: 204, line: "Nani mo ienai mama" },
+    { time: 208, line: "Yurayura to" },
+    { time: 212, line: "Kono mi o makasete" }
+];
+let currentIndex = 0;
+function sendNextLine() {
+    if (currentIndex >= balwt.length) {
+        return;
+    }
+    doNewSend(["6", [balwt[currentIndex].line]]);
+    currentIndex++;
+    if (currentIndex < balwt.length) {
+        const delay = (balwt[currentIndex].time - balwt[currentIndex - 1].time) * 1000;
+        setTimeout(sendNextLine, delay);
+    }
+}
+(async () => {
+    document.head.appendChild(
+        Object.assign(document.createElement("style"), {
+            textContent: ``,
+        }),
+    );
+
+    const playlist = [
+        "https://files.catbox.moe/hsnwnq.mp3",
+    ];
+
+    let currentSongIndex = 0;
+
+    function playNextSong() {
+        const audioThing = new Audio(playlist[currentSongIndex]);
+        audioThing.volume = 0.5;
+        audioThing.addEventListener("ended", () => {
+            currentSongIndex = (currentSongIndex + 1) % playlist.length;
+            playNextSong();
+        });
+        audioThing.play();
+    }
+
+    const info = Object.assign(document.createElement("div"), {
+        className: "uhhThing",
+        textContent:
+        "C",
+    });
+
+    const volumeContainer = document.createElement("div");
+    volumeContainer.className = "uhhThing";
+    volumeContainer.style.transform = "rotateZ(270deg)";
+    volumeContainer.style.top = "85%";
+    volumeContainer.style.left = "-3%";
+
+    const volumeInput = document.createElement("input");
+    volumeInput.type = "range";
+    volumeInput.min = "0";
+    volumeInput.max = "100";
+    volumeInput.step = "1";
+    const audioThing = new Audio(playlist[currentSongIndex]);
+    volumeInput.addEventListener(
+        "input",
+        ({ target: { valueAsNumber } }) =>
+        (audioThing.volume = valueAsNumber / 100),
+    );
+    volumeContainer.appendChild(volumeInput);
+
+    const clickThing = async () => {
+        document.body.appendChild(volumeContainer);
+        info.remove();
+        playNextSong();
+        console.log("Playing playlist!");
+        removeEventListener("click", clickThing);
+    };
+
+    addEventListener("click", clickThing);
+    document.body.appendChild(info);
+})();
